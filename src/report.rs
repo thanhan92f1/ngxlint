@@ -99,7 +99,12 @@ pub enum Json {
 
 impl Json {
     fn obj(fields: Vec<(&str, Json)>) -> Json {
-        Json::Obj(fields.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
+        Json::Obj(
+            fields
+                .into_iter()
+                .map(|(k, v)| (k.to_string(), v))
+                .collect(),
+        )
     }
 
     fn str(s: &str) -> Json {
@@ -246,8 +251,14 @@ pub fn render_sarif(items: &[Item]) -> String {
             Json::obj(vec![
                 ("id", Json::str(r.id)),
                 ("name", Json::str(r.id)),
-                ("shortDescription", Json::obj(vec![("text", Json::str(r.summary))])),
-                ("fullDescription", Json::obj(vec![("text", Json::str(r.explanation))])),
+                (
+                    "shortDescription",
+                    Json::obj(vec![("text", Json::str(r.summary))]),
+                ),
+                (
+                    "fullDescription",
+                    Json::obj(vec![("text", Json::str(r.explanation))]),
+                ),
                 ("help", Json::obj(vec![("text", Json::str(r.hint))])),
                 (
                     "defaultConfiguration",
@@ -271,7 +282,10 @@ pub fn render_sarif(items: &[Item]) -> String {
                 ("ruleId", Json::str(i.rule)),
                 ("ruleIndex", Json::num(index)),
                 ("level", Json::str(i.severity.sarif_level())),
-                ("message", Json::obj(vec![("text", Json::Str(i.message.clone()))])),
+                (
+                    "message",
+                    Json::obj(vec![("text", Json::Str(i.message.clone()))]),
+                ),
                 (
                     "locations",
                     Json::Arr(vec![Json::obj(vec![(
@@ -293,7 +307,10 @@ pub fn render_sarif(items: &[Item]) -> String {
         })
         .collect();
     Json::obj(vec![
-        ("$schema", Json::str("https://json.schemastore.org/sarif-2.1.0.json")),
+        (
+            "$schema",
+            Json::str("https://json.schemastore.org/sarif-2.1.0.json"),
+        ),
         ("version", Json::str("2.1.0")),
         (
             "runs",
@@ -371,8 +388,14 @@ mod tests {
     #[test]
     fn sarif_uris() {
         assert_eq!(artifact_uri("conf/a b.conf"), "conf/a%20b.conf");
-        assert_eq!(artifact_uri("/etc/nginx/nginx.conf"), "file:///etc/nginx/nginx.conf");
-        assert_eq!(artifact_uri("C:/nginx/conf/nginx.conf"), "file:///C:/nginx/conf/nginx.conf");
+        assert_eq!(
+            artifact_uri("/etc/nginx/nginx.conf"),
+            "file:///etc/nginx/nginx.conf"
+        );
+        assert_eq!(
+            artifact_uri("C:/nginx/conf/nginx.conf"),
+            "file:///C:/nginx/conf/nginx.conf"
+        );
     }
 
     #[test]

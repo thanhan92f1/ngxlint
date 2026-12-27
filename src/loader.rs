@@ -153,7 +153,14 @@ struct Loader {
 }
 
 impl Loader {
-    fn diag(&mut self, rule: &'static str, severity: Severity, file: usize, line: usize, message: String) {
+    fn diag(
+        &mut self,
+        rule: &'static str,
+        severity: Severity,
+        file: usize,
+        line: usize,
+        message: String,
+    ) {
         self.cfg.diagnostics.push(Finding {
             rule,
             severity,
@@ -176,7 +183,8 @@ impl Loader {
                 return Vec::new();
             }
         };
-        self.cfg.files[file].suppressions = Suppressions::from_lexed(&lexed.tokens, &lexed.comments);
+        self.cfg.files[file].suppressions =
+            Suppressions::from_lexed(&lexed.tokens, &lexed.comments);
         let dirs = match parser::parse(&lexed.tokens, file) {
             Ok(d) => d,
             Err(e) => {
@@ -228,7 +236,9 @@ impl Loader {
                 Severity::Info,
                 file,
                 line,
-                format!("include \"{pattern}\" is nested more than {MAX_INCLUDE_DEPTH} levels deep"),
+                format!(
+                    "include \"{pattern}\" is nested more than {MAX_INCLUDE_DEPTH} levels deep"
+                ),
             );
             return Vec::new();
         }
@@ -474,10 +484,16 @@ mod tests {
     #[test]
     fn markers() {
         assert_eq!(
-            parse_marker("ngxlint:disable=autoindex, server-tokens"),
-            Some((false, vec!["autoindex".to_string(), "server-tokens".to_string()]))
+            parse_marker("ngxlint:disable=autoindex,server-tokens"),
+            Some((
+                false,
+                vec!["autoindex".to_string(), "server-tokens".to_string()]
+            ))
         );
-        assert_eq!(parse_marker("ngxlint:disable"), Some((false, vec!["all".to_string()])));
+        assert_eq!(
+            parse_marker("ngxlint:disable"),
+            Some((false, vec!["all".to_string()]))
+        );
         assert_eq!(
             parse_marker("ngxlint:disable-file=missing-hsts because redirect only"),
             Some((true, vec!["missing-hsts".to_string()]))
@@ -499,7 +515,10 @@ mod tests {
 
     #[test]
     fn display_paths() {
-        assert_eq!(display_path(Path::new("./conf/nginx.conf")), "conf/nginx.conf");
+        assert_eq!(
+            display_path(Path::new("./conf/nginx.conf")),
+            "conf/nginx.conf"
+        );
         assert_eq!(display_path(Path::new("a\\b.conf")), "a/b.conf");
     }
 

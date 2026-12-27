@@ -95,7 +95,9 @@ impl Parser<'_> {
             let Some(tok) = tokens.get(self.pos) else {
                 return match opened_at {
                     Some(line) => Err(error(
-                        format!("unexpected end of file, block opened on line {line} is not closed"),
+                        format!(
+                            "unexpected end of file, block opened on line {line} is not closed"
+                        ),
                         tokens.last().map_or(line, |t| t.line),
                     )),
                     None => Ok(out),
@@ -126,7 +128,9 @@ impl Parser<'_> {
         loop {
             let Some(tok) = tokens.get(self.pos) else {
                 return Err(error(
-                    format!("unexpected end of file, directive \"{name}\" is not terminated by \";\""),
+                    format!(
+                        "unexpected end of file, directive \"{name}\" is not terminated by \";\""
+                    ),
                     line,
                 ));
             };

@@ -39,7 +39,10 @@ fn includes_and_globs_are_expanded_in_place() {
         .iter()
         .find(|d| d.name == "add_header")
         .expect("snippet expanded inside server b");
-    assert_eq!(cfg.files[header.file].display, "tests/fixtures/include/snippets/headers.conf");
+    assert_eq!(
+        cfg.files[header.file].display,
+        "tests/fixtures/include/snippets/headers.conf"
+    );
     assert_eq!(header.line, 1);
 }
 
@@ -103,10 +106,17 @@ fn prefix_option_changes_the_include_base() {
         &LoadOptions::default(),
     )
     .unwrap();
-    assert!(cfg.diagnostics.iter().any(|d| d.message.contains("not found")));
+    assert!(cfg
+        .diagnostics
+        .iter()
+        .any(|d| d.message.contains("not found")));
 }
 
 #[test]
 fn missing_main_file_is_an_io_error() {
-    assert!(load_file(Path::new("tests/fixtures/does-not-exist.conf"), &LoadOptions::default()).is_err());
+    assert!(load_file(
+        Path::new("tests/fixtures/does-not-exist.conf"),
+        &LoadOptions::default()
+    )
+    .is_err());
 }

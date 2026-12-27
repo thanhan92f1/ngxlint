@@ -380,7 +380,8 @@ mod tests {
 
     #[test]
     fn lua_block_body_is_skipped() {
-        let src = "content_by_lua_block {\n  local t = { a = \"}\" } -- }\n  ngx.say(t.a)\n}\nlisten 80;";
+        let src =
+            "content_by_lua_block {\n  local t = { a = \"}\" } -- }\n  ngx.say(t.a)\n}\nlisten 80;";
         let lexed = lex(src).unwrap();
         let texts: Vec<&str> = lexed.tokens.iter().map(|t| t.text.as_str()).collect();
         assert_eq!(

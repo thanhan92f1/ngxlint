@@ -20,7 +20,10 @@ fn stdout(o: &Output) -> String {
 fn version_and_help() {
     let o = ngxlint(&["--version"]);
     assert!(o.status.success());
-    assert_eq!(stdout(&o).trim(), format!("ngxlint {}", env!("CARGO_PKG_VERSION")));
+    assert_eq!(
+        stdout(&o).trim(),
+        format!("ngxlint {}", env!("CARGO_PKG_VERSION"))
+    );
     let o = ngxlint(&["--help"]);
     assert!(o.status.success());
     assert!(stdout(&o).contains("--fail-on"));
@@ -31,7 +34,12 @@ fn list_and_explain_rules() {
     let o = ngxlint(&["--list-rules"]);
     assert!(o.status.success());
     let out = stdout(&o);
-    for id in ["alias-traversal", "missing-hsts", "open-proxy", "if-is-evil"] {
+    for id in [
+        "alias-traversal",
+        "missing-hsts",
+        "open-proxy",
+        "if-is-evil",
+    ] {
         assert!(out.contains(id), "{id} missing from --list-rules");
     }
     let o = ngxlint(&["--explain", "alias-traversal"]);
@@ -48,7 +56,10 @@ fn exit_code_follows_threshold() {
     assert!(out.contains("bad.conf:6: low [autoindex]"), "{out}");
     assert!(out.contains("hint:"));
 
-    assert_eq!(ngxlint(&["--fail-on", "medium", BAD]).status.code(), Some(0));
+    assert_eq!(
+        ngxlint(&["--fail-on", "medium", BAD]).status.code(),
+        Some(0)
+    );
     assert_eq!(ngxlint(&["--fail-on=never", BAD]).status.code(), Some(0));
     assert_eq!(ngxlint(&["--fail-on", "info", BAD]).status.code(), Some(1));
 }
@@ -93,8 +104,16 @@ fn output_file() {
 #[test]
 fn usage_errors_exit_two() {
     assert_eq!(ngxlint(&[]).status.code(), Some(2));
-    assert_eq!(ngxlint(&["--disable", "no-such-rule", BAD]).status.code(), Some(2));
+    assert_eq!(
+        ngxlint(&["--disable", "no-such-rule", BAD]).status.code(),
+        Some(2)
+    );
     assert_eq!(ngxlint(&["--format", "xml", BAD]).status.code(), Some(2));
     assert_eq!(ngxlint(&["--bogus", BAD]).status.code(), Some(2));
-    assert_eq!(ngxlint(&["tests/fixtures/does-not-exist.conf"]).status.code(), Some(2));
+    assert_eq!(
+        ngxlint(&["tests/fixtures/does-not-exist.conf"])
+            .status
+            .code(),
+        Some(2)
+    );
 }

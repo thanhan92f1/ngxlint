@@ -37,7 +37,10 @@ fn check_rule(rule: &str) {
             .map(|(i, _)| i + 1)
             .collect();
         if name == "bad.conf" {
-            assert!(!expected.is_empty(), "{rule}/{name} has no # expect markers");
+            assert!(
+                !expected.is_empty(),
+                "{rule}/{name} has no # expect markers"
+            );
         } else {
             assert!(expected.is_empty(), "{rule}/{name} must not have markers");
         }
@@ -136,8 +139,9 @@ fn disabled_rules_are_skipped() {
 
 #[test]
 fn file_wide_suppression() {
-    let findings =
-        lint_str("# ngxlint:disable-file=autoindex,server-tokens\nautoindex on;\nserver_tokens on;\n");
+    let findings = lint_str(
+        "# ngxlint:disable-file=autoindex,server-tokens\nautoindex on;\nserver_tokens on;\n",
+    );
     assert!(findings.is_empty(), "{findings:?}");
 }
 

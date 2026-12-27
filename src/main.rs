@@ -122,7 +122,8 @@ fn parse_args(args: Vec<String>) -> Result<Action, String> {
             "-o" | "--output" => opts.output = Some(PathBuf::from(value("--output")?)),
             "--fail-on" => {
                 let v = value("--fail-on")?;
-                opts.fail_on = if v.eq_ignore_ascii_case("never") || v.eq_ignore_ascii_case("none") {
+                opts.fail_on = if v.eq_ignore_ascii_case("never") || v.eq_ignore_ascii_case("none")
+                {
                     None
                 } else {
                     Some(Severity::parse(&v).ok_or_else(|| {
@@ -170,7 +171,12 @@ fn run(action: Action) -> Result<u8, String> {
         Action::Explain(id) => {
             let rule = find_rule(&id.to_ascii_lowercase())
                 .ok_or_else(|| format!("unknown rule \"{id}\" (see --list-rules)"))?;
-            println!("{} ({}, {})\n", rule.id, rule.severity.as_str(), rule.category);
+            println!(
+                "{} ({}, {})\n",
+                rule.id,
+                rule.severity.as_str(),
+                rule.category
+            );
             println!("{}\n", rule.summary);
             println!("{}\n", rule.explanation);
             println!("Fix: {}", rule.hint);
@@ -214,7 +220,10 @@ fn run(action: Action) -> Result<u8, String> {
 }
 
 fn rule_table() -> String {
-    let mut out = format!("{:<24} {:<8} {:<12} SUMMARY\n", "ID", "SEVERITY", "CATEGORY");
+    let mut out = format!(
+        "{:<24} {:<8} {:<12} SUMMARY\n",
+        "ID", "SEVERITY", "CATEGORY"
+    );
     for r in RULES {
         out.push_str(&format!(
             "{:<24} {:<8} {:<12} {}\n",

@@ -65,7 +65,9 @@ pub fn server_tokens(cfg: &Config, out: &mut Vec<Finding>) {
             ID,
             Severity::Low,
             anchor,
-            format!("server_tokens is not set {scope}; nginx defaults to on and advertises its version"),
+            format!(
+                "server_tokens is not set {scope}; nginx defaults to on and advertises its version"
+            ),
         ));
     }
 }
@@ -101,7 +103,11 @@ pub fn ssl_protocols(cfg: &Config, out: &mut Vec<Finding>) {
             "ssl-protocols",
             severity,
             d,
-            format!("{} enables obsolete protocol(s): {}", d.name, ssl.join(", ")),
+            format!(
+                "{} enables obsolete protocol(s): {}",
+                d.name,
+                ssl.join(", ")
+            ),
         ));
     });
 }
@@ -193,9 +199,11 @@ pub fn missing_hsts(cfg: &Config, out: &mut Vec<Finding>) {
             .iter()
             .any(|h| names_header(h, "Strict-Transport-Security"));
         let via_headers_more = effective(&lv, "more_set_headers").iter().any(|h| {
-            h.args
-                .iter()
-                .any(|a| a.value.to_ascii_lowercase().starts_with("strict-transport-security"))
+            h.args.iter().any(|a| {
+                a.value
+                    .to_ascii_lowercase()
+                    .starts_with("strict-transport-security")
+            })
         });
         if via_add_header || via_headers_more {
             continue;
@@ -233,9 +241,13 @@ pub fn add_header_inheritance(cfg: &Config, out: &mut Vec<Finding>) {
             .map(str::to_ascii_lowercase)
             .collect();
         let mut dropped: Vec<&str> = Vec::new();
-        for name in effective(&outer, "add_header").iter().filter_map(|h| h.arg(0)) {
+        for name in effective(&outer, "add_header")
+            .iter()
+            .filter_map(|h| h.arg(0))
+        {
             let lower = name.to_ascii_lowercase();
-            if !own_names.contains(&lower) && !dropped.iter().any(|x| x.eq_ignore_ascii_case(name)) {
+            if !own_names.contains(&lower) && !dropped.iter().any(|x| x.eq_ignore_ascii_case(name))
+            {
                 dropped.push(name);
             }
         }
@@ -413,9 +425,11 @@ pub fn client_max_body_size(cfg: &Config, out: &mut Vec<Finding>) {
             if proxied.is_some() || !is_pass(d) {
                 return;
             }
-            let local = parents
-                .iter()
-                .any(|p| p.children().iter().any(|x| x.name == "client_max_body_size"));
+            let local = parents.iter().any(|p| {
+                p.children()
+                    .iter()
+                    .any(|x| x.name == "client_max_body_size")
+            });
             if !local {
                 proxied = Some(d);
             }
@@ -458,8 +472,10 @@ pub fn root_in_location(cfg: &Config, out: &mut Vec<Finding>) {
 
 /// True when a variable's value comes straight from the client.
 fn client_controlled(var: &str) -> bool {
-    matches!(var, "host" | "http_host" | "args" | "query_string" | "request_uri" | "uri" | "document_uri")
-        || var.starts_with("http_")
+    matches!(
+        var,
+        "host" | "http_host" | "args" | "query_string" | "request_uri" | "uri" | "document_uri"
+    ) || var.starts_with("http_")
         || var.starts_with("arg_")
         || var.starts_with("cookie_")
 }
@@ -529,7 +545,8 @@ pub fn real_ip_trust(cfg: &Config, out: &mut Vec<Finding>) {
         }
         "proxy_set_header"
             if names_header(d, "X-Forwarded-For")
-                && d.arg(1).is_some_and(|v| v.eq_ignore_ascii_case("$http_x_forwarded_for")) =>
+                && d.arg(1)
+                    .is_some_and(|v| v.eq_ignore_ascii_case("$http_x_forwarded_for")) =>
         {
             out.push(at(
                 ID,
@@ -554,7 +571,8 @@ pub fn listen_ssl(cfg: &Config, out: &mut Vec<Finding>) {
                 ID,
                 Severity::Low,
                 d,
-                "\"ssl on\" was removed in nginx 1.25.1; use the ssl parameter of listen".to_string(),
+                "\"ssl on\" was removed in nginx 1.25.1; use the ssl parameter of listen"
+                    .to_string(),
             ));
         }
         let listens: Vec<(&Directive, Listen)> = children
@@ -581,7 +599,10 @@ pub fn listen_ssl(cfg: &Config, out: &mut Vec<Finding>) {
                     d,
                     "listen on port 443 without the ssl parameter serves plain HTTP on the HTTPS port".to_string(),
                 ));
-            } else if listens.iter().any(|(_, o)| o.ssl && o.port == l.port && l.port.is_some()) {
+            } else if listens
+                .iter()
+                .any(|(_, o)| o.ssl && o.port == l.port && l.port.is_some())
+            {
                 out.push(at(
                     ID,
                     Severity::Medium,

@@ -1,0 +1,19 @@
+[package]
+name = "ngxlint"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Offline security and correctness linter for nginx configuration files (text, JSON and SARIF output)"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/thanhan92f1/ngxlint"
+readme = "README.md"
+keywords = ["nginx", "linter", "security", "sarif", "configuration"]
+categories = ["command-line-utilities", "development-tools"]
+exclude = [".github/"]
+
+[dependencies]
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

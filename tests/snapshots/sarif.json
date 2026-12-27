@@ -1,0 +1,530 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ngxlint",
+          "version": "<version>",
+          "informationUri": "https://github.com/thanhan92f1/ngxlint",
+          "rules": [
+            {
+              "id": "parse-error",
+              "name": "parse-error",
+              "shortDescription": {
+                "text": "The file could not be parsed"
+              },
+              "fullDescription": {
+                "text": "The configuration has a syntax error (unbalanced braces, a missing semicolon, an unterminated quote). nginx refuses to start with it, and nothing after the error is checked."
+              },
+              "help": {
+                "text": "Fix the syntax error; `nginx -t` shows the same problem."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "correctness"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "include-error",
+              "name": "include-error",
+              "shortDescription": {
+                "text": "An include could not be followed"
+              },
+              "fullDescription": {
+                "text": "An include points to a file that does not exist under the configuration prefix, uses a variable, is nested too deeply or includes itself. The included directives were not checked."
+              },
+              "help": {
+                "text": "Run ngxlint on a full copy of the configuration tree, or pass --prefix with the directory nginx resolves relative includes against."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "correctness"
+                ],
+                "security-severity": "1.0"
+              }
+            },
+            {
+              "id": "server-tokens",
+              "name": "server-tokens",
+              "shortDescription": {
+                "text": "nginx version is disclosed"
+              },
+              "fullDescription": {
+                "text": "server_tokens defaults to on, which puts the exact nginx version into the Server response header and into built-in error pages. That makes it trivial to match the server against known vulnerabilities."
+              },
+              "help": {
+                "text": "Add `server_tokens off;` to the http block."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "ssl-protocols",
+              "name": "ssl-protocols",
+              "shortDescription": {
+                "text": "Obsolete SSL/TLS protocol versions are enabled"
+              },
+              "fullDescription": {
+                "text": "SSLv2 and SSLv3 are broken (DROWN, POODLE). TLS 1.0 and 1.1 were deprecated by RFC 8996 and lack modern AEAD cipher suites. Enabling them allows downgrade attacks and fails most compliance baselines."
+              },
+              "help": {
+                "text": "Use `ssl_protocols TLSv1.2 TLSv1.3;`."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "weak-ssl-ciphers",
+              "name": "weak-ssl-ciphers",
+              "shortDescription": {
+                "text": "Weak cipher suites are enabled"
+              },
+              "fullDescription": {
+                "text": "The cipher list enables suites built on RC4, DES/3DES, MD5, export-grade keys, or anonymous/NULL authentication and encryption. These are breakable or provide no authentication at all."
+              },
+              "help": {
+                "text": "Use a curated list such as `ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;`."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "missing-hsts",
+              "name": "missing-hsts",
+              "shortDescription": {
+                "text": "TLS server does not send Strict-Transport-Security"
+              },
+              "fullDescription": {
+                "text": "Without HSTS a browser that is sent to http:// (by a link, a typed URL or an attacker) talks plain HTTP first, which can be intercepted and stripped of the redirect to HTTPS."
+              },
+              "help": {
+                "text": "Add `add_header Strict-Transport-Security \"max-age=63072000\" always;` to the server block (and to every location that has its own add_header)."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "add-header-inheritance",
+              "name": "add-header-inheritance",
+              "shortDescription": {
+                "text": "add_header in a nested block drops inherited headers"
+              },
+              "fullDescription": {
+                "text": "add_header directives are inherited from the enclosing level only if the current level has none. A single add_header in a location silently removes every header set at server or http level there, often including security headers such as HSTS or CSP."
+              },
+              "help": {
+                "text": "Repeat the inherited headers in the nested block, move them into a snippet that every level includes, or use `add_header_inherit merge;` (nginx 1.29.3+)."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "alias-traversal",
+              "name": "alias-traversal",
+              "shortDescription": {
+                "text": "alias without matching trailing slash allows path traversal"
+              },
+              "fullDescription": {
+                "text": "With `location /files { alias /srv/files/; }` a request for /files../secret is mapped to /srv/files/../secret, giving read access to the parent directory of the alias target."
+              },
+              "help": {
+                "text": "Make the location and the alias agree: `location /files/ { alias /srv/files/; }`."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "uri-crlf-injection",
+              "name": "uri-crlf-injection",
+              "shortDescription": {
+                "text": "Decoded $uri used where CR/LF can inject headers"
+              },
+              "fullDescription": {
+                "text": "$uri and $document_uri hold the normalised, URL-decoded path. An encoded %0d%0a in the request becomes a real line break, so using these variables in a redirect, a response header, a rewrite target or an upstream URL allows HTTP header injection or request splitting."
+              },
+              "help": {
+                "text": "Use $request_uri (not decoded) instead, or capture only safe characters with a regex."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "proxy-pass-resolver",
+              "name": "proxy-pass-resolver",
+              "shortDescription": {
+                "text": "proxy_pass with variables but no resolver"
+              },
+              "fullDescription": {
+                "text": "When proxy_pass (or fastcgi_pass, grpc_pass, ...) contains variables, nginx resolves the host name at request time. Unless the name matches an upstream{} block, this needs a resolver directive; without one every request fails with 502 and \"no resolver defined\" in the error log."
+              },
+              "help": {
+                "text": "Add `resolver <dns-server> valid=30s;` to the server or http block, or point proxy_pass at an upstream{} block."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "correctness"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "autoindex",
+              "name": "autoindex",
+              "shortDescription": {
+                "text": "Directory listing is enabled"
+              },
+              "fullDescription": {
+                "text": "autoindex on lists every file in a directory that has no index file, which commonly exposes backups, dumps and other files that were never meant to be linked."
+              },
+              "help": {
+                "text": "Remove `autoindex on;` or restrict it to a location that only serves public files."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "if-is-evil",
+              "name": "if-is-evil",
+              "shortDescription": {
+                "text": "if inside location contains directives other than return/rewrite"
+              },
+              "fullDescription": {
+                "text": "if in a location creates an implicit nested location. Only rewrite-module directives (return, rewrite, set, break) behave predictably inside it; others such as proxy_pass, try_files or add_header may be ignored, applied to the wrong request or crash older versions."
+              },
+              "help": {
+                "text": "Use map{} to compute values, separate locations, or `return` / `rewrite ... last;` inside the if."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "correctness"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "client-max-body-size",
+              "name": "client-max-body-size",
+              "shortDescription": {
+                "text": "Proxied server without client_max_body_size"
+              },
+              "fullDescription": {
+                "text": "client_max_body_size defaults to 1m. Applications behind a proxy that accept uploads then fail with 413 Request Entity Too Large in ways that are hard to trace back to nginx."
+              },
+              "help": {
+                "text": "Set client_max_body_size explicitly in the server or location (for example `client_max_body_size 20m;`)."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "correctness"
+                ],
+                "security-severity": "1.0"
+              }
+            },
+            {
+              "id": "root-in-location",
+              "name": "root-in-location",
+              "shortDescription": {
+                "text": "root set in a location but not at server level"
+              },
+              "fullDescription": {
+                "text": "When root is only set inside location blocks, every request that matches another location (including error pages and internal redirects) falls back to the compiled-in default document root, which usually exposes the stock html directory or returns surprising 404s."
+              },
+              "help": {
+                "text": "Set root once at server level and only override it in locations that really need a different tree."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "correctness"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "open-proxy",
+              "name": "open-proxy",
+              "shortDescription": {
+                "text": "Upstream host taken from client input"
+              },
+              "fullDescription": {
+                "text": "proxy_pass builds its upstream host from a client-controlled value such as $host, $http_host, an argument, a cookie or a regex capture. Anyone can then make the server fetch arbitrary hosts, including internal ones (SSRF / open proxy)."
+              },
+              "help": {
+                "text": "Proxy to a fixed upstream, or validate the value with a map{} that only yields known hosts."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "real-ip-trust",
+              "name": "real-ip-trust",
+              "shortDescription": {
+                "text": "Client IP headers are trusted incorrectly"
+              },
+              "fullDescription": {
+                "text": "real_ip_header only takes effect for addresses listed in set_real_ip_from; without it the directive does nothing, and with 0.0.0.0/0 every client can spoof its address (bypassing allow/deny and rate limits). Forwarding $http_x_forwarded_for passes a client-supplied value upstream unchanged."
+              },
+              "help": {
+                "text": "List only your load balancers in set_real_ip_from and forward `$proxy_add_x_forwarded_for`."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "listen-ssl",
+              "name": "listen-ssl",
+              "shortDescription": {
+                "text": "listen and TLS settings are inconsistent"
+              },
+              "fullDescription": {
+                "text": "A listen on port 443 without the ssl parameter serves plain HTTP on the HTTPS port; mixing ssl and non-ssl listens on the same port within a server is almost always a typo. `ssl on;` was removed in nginx 1.25.1 and the http2 listen parameter is deprecated."
+              },
+              "help": {
+                "text": "Use `listen 443 ssl;` and `listen [::]:443 ssl;` together with `http2 on;`."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "correctness"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "duplicate-server-name",
+              "name": "duplicate-server-name",
+              "shortDescription": {
+                "text": "The same server_name is defined twice on one address"
+              },
+              "fullDescription": {
+                "text": "When two server blocks listen on the same address and port with the same server_name, nginx warns \"conflicting server name\" and silently ignores the second block."
+              },
+              "help": {
+                "text": "Merge the two server blocks or remove the duplicate name."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "correctness"
+                ],
+                "security-severity": "5.5"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "server-tokens",
+          "ruleIndex": 2,
+          "level": "note",
+          "message": {
+            "text": "server_tokens is not set in this http block; nginx defaults to on and advertises its version"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/snapshot/nginx.conf"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "low"
+          }
+        },
+        {
+          "ruleId": "ssl-protocols",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "ssl_protocols enables obsolete protocol(s): TLSv1.1"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/snapshot/nginx.conf"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "medium"
+          }
+        },
+        {
+          "ruleId": "missing-hsts",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "TLS server does not send Strict-Transport-Security, so browsers can be downgraded to plain HTTP"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/snapshot/nginx.conf"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "medium"
+          }
+        },
+        {
+          "ruleId": "alias-traversal",
+          "ruleIndex": 7,
+          "level": "error",
+          "message": {
+            "text": "location \"/files\" has no trailing slash but alias \"/srv/files/\" does; a request for \"/files../\" escapes the alias directory"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/snapshot/nginx.conf"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high"
+          }
+        },
+        {
+          "ruleId": "uri-crlf-injection",
+          "ruleIndex": 8,
+          "level": "error",
+          "message": {
+            "text": "$uri is URL-decoded; using it in return lets a client inject CR/LF (%0d%0a) into headers or the upstream request"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/fixtures/snapshot/nginx.conf"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "severity": "high"
+          }
+        }
+      ]
+    }
+  ]
+}
